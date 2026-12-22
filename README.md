@@ -1,4 +1,6 @@
-# Mavenlux
+# Mavenlux-Beauty-Store
+
+The great Eco-mmarce website
 
 Mavenlux is a React/Vite storefront with an Express API. Firebase handles customer authentication and web push; Supabase stores products, stock, orders, and notification tokens. The browser never receives the Supabase service-role key.
 
