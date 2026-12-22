@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import express from 'express'
-import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app'
+import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getMessaging } from 'firebase-admin/messaging'
 import { createClient } from '@supabase/supabase-js'
@@ -18,15 +18,23 @@ const missingSupabaseSettings = [
 ]
 const firebaseAdminSetupIssues = []
 const credentialPath = process.env.GOOGLE_APPLICATION_CREDENTIALS
+let firebaseCredential = applicationDefault()
+if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+  try {
+    firebaseCredential = cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON))
+  } catch {
+    firebaseAdminSetupIssues.push('FIREBASE_SERVICE_ACCOUNT_JSON is not valid service-account JSON')
+  }
+}
 if (!process.env.FIREBASE_PROJECT_ID) firebaseAdminSetupIssues.push('FIREBASE_PROJECT_ID is not set')
-if (credentialPath && !existsSync(resolve(credentialPath))) {
+if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON && credentialPath && !existsSync(resolve(credentialPath))) {
   firebaseAdminSetupIssues.push(`the file configured by GOOGLE_APPLICATION_CREDENTIALS (${credentialPath}) does not exist`)
 }
 
 const firebaseApp = firebaseAdminSetupIssues.length
   ? null
   : (getApps()[0] ?? initializeApp({
-    credential: applicationDefault(),
+    credential: firebaseCredential,
     projectId: process.env.FIREBASE_PROJECT_ID,
   }))
 const firebaseAuth = firebaseApp ? getAuth(firebaseApp) : null
@@ -321,4 +329,8 @@ app.use((error, _req, res, next) => {
   return res.status(500).json({ error: 'Something went wrong.' })
 })
 
-app.listen(port, '127.0.0.1', () => console.log(`Mavenlux API listening at http://127.0.0.1:${port}`))
+if (process.env.VERCEL !== '1') {
+  app.listen(port, '127.0.0.1', () => console.log(`Mavenlux API listening at http://127.0.0.1:${port}`))
+}
+
+export default app

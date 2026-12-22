@@ -30,6 +30,10 @@ npm run dev
 
 The API runs at `http://localhost:4000`; Vite proxies `/api` requests to it. `GET /api/health` reports whether backend setup is ready. The API endpoints include `GET /api/products`, `GET /api/products/:id`, authenticated `POST /api/orders`, authenticated `GET /api/orders/mine`, and authenticated `POST /api/notifications/token`.
 
+## Deploy to Vercel
+
+Import this repository in Vercel and keep the detected Vite settings (`npm run build`, output directory `dist`). The included `vercel.json` serves the React app and the Express API from the same domain. Add these server environment variables in Vercel before deploying: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`), `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON` (the complete Firebase Admin service-account JSON), and `ADMIN_FIREBASE_UIDS`. Add the frontend Firebase `VITE_FIREBASE_*` values from `.env.example` too. Do not commit the service-account JSON or any secret key. Redeploy after setting environment variables.
+
 ## Frontend helpers
 
 - `src/lib/auth.js` provides Firebase account creation, sign in, sign out, password reset, and auth-state observation.
